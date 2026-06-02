@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capacitación Oracle AR V12 · American Industries</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#0D2B5E;--navy2:#1a3a70;--teal:#028090;--teal2:#02A0B0;--light:#E8F4F8;--gray:#f4f6f9;--text:#1a1a2e;--muted:#6b7280;--success:#10b981;--danger:#ef4444;--warning:#f59e0b;--radius:12px;--shadow:0 4px 20px rgba(13,43,94,.10)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray);color:var(--text);min-height:100vh}
+/* LOGIN */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--navy) 0%,var(--teal) 100%)}
+.login-card{background:#fff;border-radius:20px;padding:48px 40px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.login-logo{text-align:center;margin-bottom:32px}
+.login-logo .brand{font-size:13px;font-weight:700;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+.login-logo h1{font-size:22px;font-weight:800;color:var(--navy)}
+.login-logo p{font-size:13px;color:var(--muted);margin-top:4px}
+.login-badge{display:inline-block;background:var(--light);color:var(--teal);font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;margin-top:10px}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin-bottom:6px}
+.form-group input,.form-group select{width:100%;padding:12px 16px;border:2px solid #e5e7eb;border-radius:10px;font-size:14px;transition:border-color .2s;outline:none}
+.form-group input:focus,.form-group select:focus{border-color:var(--teal)}
+.btn-primary{width:100%;padding:14px;background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .2s}
+.btn-primary:hover{opacity:.9}
+.error-msg{background:#fef2f2;border:1px solid #fca5a5;color:#dc2626;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;display:none}
+.success-msg{background:#d1fae5;border:1px solid #6ee7b7;color:#065f46;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;display:none}
+/* LAYOUT */
+#app-screen{display:none;min-height:100vh}
+header{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.header-left{display:flex;align-items:center;gap:16px}
+.header-logo{font-size:11px;font-weight:700;letter-spacing:2px;opacity:.7}
+.header-title{font-size:16px;font-weight:700}
+.header-right{display:flex;align-items:center;gap:16px}
+.user-chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);padding:6px 14px;border-radius:20px;font-size:13px}
+.user-avatar{width:28px;height:28px;background:var(--teal2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.btn-logout{background:rgba(255,255,255,.15);border:none;color:#fff;padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;transition:background .2s}
+.btn-logout:hover{background:rgba(255,255,255,.25)}
+nav{background:#fff;border-bottom:1px solid #e5e7eb;padding:0 32px;display:flex;gap:4px;overflow-x:auto}
+.nav-tab{padding:14px 20px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all .2s}
+.nav-tab:hover{color:var(--navy)}
+.nav-tab.active{color:var(--teal);border-bottom-color:var(--teal)}
+.nav-tab .wb{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--light);color:var(--teal);font-size:11px;font-weight:800;line-height:20px;text-align:center;margin-right:6px}
+.nav-tab.done .wb{background:var(--success);color:#fff}
+main{max-width:960px;margin:0 auto;padding:32px 24px}
+/* DASHBOARD */
+.welcome-banner{background:linear-gradient(135deg,var(--navy) 0%,var(--teal) 100%);color:#fff;border-radius:var(--radius);padding:32px;margin-bottom:28px}
+.welcome-banner h2{font-size:24px;font-weight:800;margin-bottom:6px}
+.welcome-banner p{opacity:.85;font-size:14px}
+.prog-wrap{margin-top:20px}
+.prog-wrap label{font-size:12px;opacity:.8;margin-bottom:6px;display:block}
+.prog-bar{background:rgba(255,255,255,.2);border-radius:10px;height:10px}
+.prog-fill{background:#fff;border-radius:10px;height:10px;transition:width .6s ease}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat-card{background:#fff;border-radius:var(--radius);padding:20px;text-align:center;box-shadow:var(--shadow)}
+.stat-value{font-size:32px;font-weight:800;color:var(--navy)}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px}
+.weeks-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.week-card{background:#fff;border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);cursor:pointer;transition:transform .2s,box-shadow .2s;border:2px solid transparent}
+.week-card:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(13,43,94,.15)}
+.week-card.locked{opacity:.55;cursor:not-allowed}
+.week-card.completed{border-color:var(--success)}
+.week-num{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--teal);text-transform:uppercase;margin-bottom:8px}
+.week-title{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:8px}
+.week-desc{font-size:13px;color:var(--muted);line-height:1.5}
+.week-footer{margin-top:16px;display:flex;align-items:center;justify-content:space-between}
+.week-status{font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px}
+.week-status.pending{background:var(--light);color:var(--teal)}
+.week-status.completed{background:#d1fae5;color:#059669}
+.week-status.locked{background:#f3f4f6;color:#9ca3af}
+/* WEEK VIEW */
+.content-header{background:#fff;border-radius:var(--radius);padding:28px;margin-bottom:20px;box-shadow:var(--shadow)}
+.content-tag{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--teal);text-transform:uppercase;margin-bottom:8px}
+.content-header h2{font-size:22px;font-weight:800;color:var(--navy);margin-bottom:8px}
+.resultado-box{margin-top:16px;background:var(--light);border-radius:10px;padding:14px 18px;display:flex;align-items:flex-start;gap:10px}
+.resultado-box p{font-size:13px;color:var(--navy);font-weight:500}
+.btn-lesson{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .2s;margin-bottom:20px}
+.btn-lesson:hover{opacity:.9}
+/* ACCORDION TOPICS */
+.topic-accordion{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
+.topic-item{border-bottom:1px solid #f3f4f6}
+.topic-item:last-child{border-bottom:none}
+.topic-header{padding:18px 24px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:background .15s;user-select:none}
+.topic-header:hover{background:var(--gray)}
+.topic-header.open{background:var(--light)}
+.topic-num-badge{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.topic-header-text{flex:1}
+.topic-header-title{font-size:14px;font-weight:700;color:var(--navy)}
+.topic-header-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.topic-chevron{font-size:16px;color:var(--muted);transition:transform .25s;flex-shrink:0}
+.topic-header.open .topic-chevron{transform:rotate(180deg)}
+.topic-body{display:none;padding:0 24px 24px 70px;animation:fadeIn .2s ease}
+.topic-header.open + .topic-body{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.topic-explanation{font-size:14px;color:var(--text);line-height:1.8;margin-bottom:16px}
+.oracle-path{background:#0D2B5E;color:#fff;border-radius:10px;padding:14px 18px;margin-bottom:16px;font-size:13px}
+.oracle-path .path-label{font-size:10px;font-weight:700;letter-spacing:2px;opacity:.6;text-transform:uppercase;margin-bottom:6px}
+.oracle-path .path-steps{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.path-step{background:rgba(255,255,255,.12);padding:4px 10px;border-radius:6px;font-weight:600}
+.path-arrow{opacity:.5;font-size:12px}
+.tips-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.tip-box{padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.5}
+.tip-box.tip{background:#fffbeb;border:1px solid #fcd34d;color:#92400e}
+.tip-box.warn{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b}
+.tip-box .tip-title{font-weight:700;margin-bottom:4px;font-size:12px;letter-spacing:.5px;text-transform:uppercase}
+/* MINI PREGUNTA */
+.mini-q{background:var(--gray);border-radius:10px;padding:16px;margin-top:4px}
+.mini-q .mq-label{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--teal);text-transform:uppercase;margin-bottom:8px}
+.mini-q .mq-text{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:12px;line-height:1.5}
+.mq-opts{display:flex;flex-direction:column;gap:6px}
+.mq-opt{padding:10px 14px;border:2px solid #e5e7eb;border-radius:8px;background:#fff;font-size:13px;text-align:left;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:8px}
+.mq-opt:hover{border-color:var(--teal);background:var(--light)}
+.mq-opt.correct{border-color:var(--success);background:#d1fae5;color:#065f46;font-weight:600}
+.mq-opt.wrong{border-color:var(--danger);background:#fee2e2;color:#991b1b}
+.mq-feedback{margin-top:10px;padding:10px 14px;border-radius:8px;font-size:13px;line-height:1.5;display:none}
+.mq-feedback.ok{background:#d1fae5;color:#065f46}
+.mq-feedback.ko{background:#fee2e2;color:#991b1b}
+/* LESSON MODE */
+#lesson-overlay{position:fixed;inset:0;background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);z-index:200;display:none;flex-direction:column}
+#lesson-overlay.show{display:flex}
+.lesson-topbar{padding:16px 32px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.1)}
+.lesson-topbar-title{color:#fff;font-size:14px;font-weight:700;opacity:.8}
+.lesson-prog-bar{flex:1;height:6px;background:rgba(255,255,255,.15);border-radius:10px;margin:0 24px}
+.lesson-prog-fill{height:6px;background:var(--teal2);border-radius:10px;transition:width .4s}
+.btn-close-lesson{background:rgba(255,255,255,.15);border:none;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer;font-weight:600}
+.btn-close-lesson:hover{background:rgba(255,255,255,.25)}
+.lesson-body{flex:1;overflow-y:auto;padding:32px}
+.lesson-inner{max-width:720px;margin:0 auto}
+.lesson-week-tag{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--teal2);text-transform:uppercase;margin-bottom:8px}
+.lesson-num{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:4px}
+.lesson-title{font-size:28px;font-weight:800;color:#fff;margin-bottom:20px;line-height:1.3}
+.lesson-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:28px;margin-bottom:20px}
+.lesson-card h4{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--teal2);text-transform:uppercase;margin-bottom:12px}
+.lesson-card p,.lesson-card li{font-size:15px;color:rgba(255,255,255,.85);line-height:1.8}
+.lesson-card ul{padding-left:20px}
+.lesson-card li{margin-bottom:6px}
+.lesson-path{background:rgba(2,128,144,.3);border:1px solid rgba(2,160,176,.4);border-radius:12px;padding:16px 20px;margin-bottom:20px}
+.lesson-path h4{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--teal2);text-transform:uppercase;margin-bottom:10px}
+.lesson-path-steps{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.lps{background:rgba(255,255,255,.15);color:#fff;padding:5px 12px;border-radius:6px;font-size:13px;font-weight:600}
+.lpa{color:rgba(255,255,255,.4);font-size:12px}
+.lesson-tips{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.lesson-tip{padding:14px 16px;border-radius:12px;font-size:13px;line-height:1.6}
+.lesson-tip.tip{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);color:#fde68a}
+.lesson-tip.warn{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:#fca5a5}
+.lesson-tip h5{font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.lesson-mq{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:24px;margin-bottom:20px}
+.lesson-mq h4{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--teal2);text-transform:uppercase;margin-bottom:12px}
+.lesson-mq .mq-text{font-size:16px;font-weight:600;color:#fff;margin-bottom:16px;line-height:1.5}
+.lesson-mq .lmq-opt{padding:12px 16px;border:2px solid rgba(255,255,255,.15);border-radius:10px;background:rgba(255,255,255,.05);font-size:14px;color:rgba(255,255,255,.85);text-align:left;cursor:pointer;transition:all .15s;width:100%;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.lesson-mq .lmq-opt:hover{border-color:var(--teal2);background:rgba(2,160,176,.2)}
+.lesson-mq .lmq-opt.correct{border-color:var(--success);background:rgba(16,185,129,.2);color:#6ee7b7;font-weight:600}
+.lesson-mq .lmq-opt.wrong{border-color:var(--danger);background:rgba(239,68,68,.2);color:#fca5a5}
+.lmq-feedback{padding:12px 16px;border-radius:10px;font-size:14px;line-height:1.5;margin-top:4px;display:none}
+.lmq-feedback.ok{background:rgba(16,185,129,.2);border:1px solid rgba(16,185,129,.3);color:#6ee7b7}
+.lmq-feedback.ko{background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.3);color:#fca5a5}
+.lesson-footer{padding:20px 32px;border-top:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.btn-lesson-nav{padding:12px 28px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;border:none}
+.btn-lesson-prev{background:rgba(255,255,255,.1);color:#fff}
+.btn-lesson-prev:hover{background:rgba(255,255,255,.2)}
+.btn-lesson-next{background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff}
+.btn-lesson-next:hover{opacity:.9}
+.btn-lesson-next:disabled{opacity:.4;cursor:not-allowed}
+.lesson-counter{font-size:13px;color:rgba(255,255,255,.5)}
+/* QUIZ */
+.quiz-container{max-width:700px;margin:0 auto}
+.quiz-header{background:#fff;border-radius:var(--radius);padding:24px 28px;margin-bottom:20px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between}
+.quiz-header h2{font-size:18px;font-weight:800;color:var(--navy)}
+.qpb{width:100%;height:6px;background:var(--light);border-radius:10px;margin-top:10px}
+.qpbf{height:6px;background:linear-gradient(90deg,var(--teal),var(--navy));border-radius:10px;transition:width .4s}
+.question-card{background:#fff;border-radius:var(--radius);padding:32px;box-shadow:var(--shadow);margin-bottom:20px}
+.question-num{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--teal);text-transform:uppercase;margin-bottom:12px}
+.question-text{font-size:17px;font-weight:700;color:var(--navy);line-height:1.5;margin-bottom:24px}
+.options-list{display:flex;flex-direction:column;gap:10px}
+.option-btn{padding:14px 18px;border:2px solid #e5e7eb;border-radius:10px;background:#fff;font-size:14px;text-align:left;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:12px}
+.option-btn:hover{border-color:var(--teal);background:var(--light)}
+.option-btn.selected{border-color:var(--teal);background:var(--light);font-weight:600}
+.option-btn.correct{border-color:var(--success);background:#d1fae5;color:#065f46}
+.option-btn.wrong{border-color:var(--danger);background:#fee2e2;color:#991b1b}
+.opt-letter{width:28px;height:28px;border-radius:50%;background:var(--light);color:var(--navy);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.option-btn.selected .opt-letter{background:var(--teal);color:#fff}
+.option-btn.correct .opt-letter{background:var(--success);color:#fff}
+.option-btn.wrong .opt-letter{background:var(--danger);color:#fff}
+.explanation-box{margin-top:16px;padding:14px 18px;background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;font-size:13px;color:#92400e;line-height:1.6;display:none}
+.quiz-nav{display:flex;justify-content:flex-end;gap:12px}
+.btn-secondary{padding:12px 24px;border:2px solid var(--navy);color:var(--navy);background:#fff;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
+.btn-secondary:hover{background:var(--navy);color:#fff}
+.btn-confirm{padding:12px 28px;background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
+.btn-confirm:disabled{opacity:.4;cursor:not-allowed}
+.quiz-result-card{background:#fff;border-radius:var(--radius);padding:40px;box-shadow:var(--shadow);text-align:center}
+.result-emoji{font-size:64px;margin-bottom:16px}
+.result-title{font-size:26px;font-weight:800;color:var(--navy);margin-bottom:8px}
+.result-score{font-size:48px;font-weight:900;margin:16px 0}
+.result-score.pass{color:var(--success)}
+.result-score.fail{color:var(--danger)}
+.result-msg{font-size:15px;color:var(--muted);max-width:400px;margin:0 auto 24px;line-height:1.6}
+.breakdown{background:var(--gray);border-radius:12px;padding:20px;margin:20px 0;text-align:left}
+.breakdown h4{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px;letter-spacing:1px;text-transform:uppercase}
+.bitem{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e5e7eb;font-size:13px}
+.bitem:last-child{border-bottom:none}
+.bc{color:var(--success);font-weight:700}
+.bw{color:var(--danger);font-weight:700}
+.quiz-done-notice{text-align:center;padding:20px;background:#d1fae5;border-radius:12px;color:#059669;font-weight:700;font-size:15px}
+.btn-start-quiz{display:block;width:100%;padding:16px;margin-top:8px;background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
+/* ADMIN */
+.admin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px}
+.admin-stat{background:#fff;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);text-align:center}
+.admin-stat .val{font-size:28px;font-weight:800;color:var(--navy)}
+.admin-stat .lbl{font-size:12px;color:var(--muted);margin-top:4px}
+.table-card{background:#fff;border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);margin-bottom:24px;overflow-x:auto}
+.table-card h3{font-size:15px;font-weight:800;color:var(--navy);margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--navy);color:#fff;padding:10px 14px;text-align:left;font-weight:700;font-size:12px}
+th:first-child{border-radius:8px 0 0 8px}
+th:last-child{border-radius:0 8px 8px 0}
+td{padding:12px 14px;border-bottom:1px solid #f3f4f6;vertical-align:middle}
+tr:hover td{background:var(--gray)}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.badge.admin{background:#ede9fe;color:#6d28d9}
+.badge.student{background:var(--light);color:var(--teal)}
+.badge.pass{background:#d1fae5;color:#059669}
+.badge.fail{background:#fee2e2;color:#dc2626}
+.wdots{display:flex;gap:4px}
+.wdot{width:20px;height:20px;border-radius:50%;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#fff}
+.wdot.done{background:var(--success)}
+.wdot.pend{background:#e5e7eb;color:#9ca3af}
+.add-user-form{background:#fff;border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);margin-bottom:24px}
+.add-user-form h3{font-size:15px;font-weight:800;color:var(--navy);margin-bottom:20px}
+.form-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.form-row .form-group{margin:0}
+.btn-add{padding:12px 24px;background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}
+/* UTILS */
+.hidden{display:none!important}
+.loading{text-align:center;padding:60px;color:var(--muted)}
+.spinner{display:inline-block;width:32px;height:32px;border:3px solid var(--light);border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.section-card{background:#fff;border-radius:var(--radius);padding:28px;margin-bottom:20px;box-shadow:var(--shadow)}
+.section-card h3{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+@media(max-width:700px){.stats-grid{grid-template-columns:repeat(2,1fr)}.weeks-grid{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}.admin-grid{grid-template-columns:1fr}.tips-grid,.lesson-tips{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="brand">American Industries®</div>
+      <h1>Capacitación Oracle AR V12</h1>
+      <p>Módulo de Cuentas por Cobrar</p>
+      <span class="login-badge">📅 Programa 4 Semanas · 2026</span>
+    </div>
+    <div id="login-error" class="error-msg"></div>
+    <div class="form-group"><label>Correo electrónico</label><input type="email" id="login-email" placeholder="usuario@empresa.com"/></div>
+    <div class="form-group"><label>Contraseña</label><input type="password" id="login-password" placeholder="••••••••"/></div>
+    <button class="btn-primary" onclick="doLogin()">Iniciar Sesión →</button>
+    <p style="text-align:center;margin-top:16px;font-size:12px;color:var(--muted)">¿Problemas para entrar? Contacta a tu administrador.</p>
+  </div>
+</div>
+<!-- APP -->
+<div id="app-screen">
+  <header>
+    <div class="header-left">
+      <div><div class="header-logo">American Industries®</div><div class="header-title">Capacitación Oracle AR V12</div></div>
+    </div>
+    <div class="header-right">
+      <div class="user-chip"><div class="user-avatar" id="user-avatar">U</div><span id="user-name-header">Usuario</span></div>
+      <button class="btn-logout" onclick="doLogout()">Salir</button>
+    </div>
+  </header>
+  <nav id="main-nav">
+    <div class="nav-tab active" onclick="showTab('dashboard')" data-tab="dashboard">🏠 Inicio</div>
+    <div class="nav-tab" onclick="showTab('week1')" data-tab="week1"><span class="wb">1</span>Semana 1</div>
+    <div class="nav-tab" onclick="showTab('week2')" data-tab="week2"><span class="wb">2</span>Semana 2</div>
+    <div class="nav-tab" onclick="showTab('week3')" data-tab="week3"><span class="wb">3</span>Semana 3</div>
+    <div class="nav-tab" onclick="showTab('week4')" data-tab="week4"><span class="wb">4</span>Semana 4</div>
+    <div class="nav-tab hidden" id="admin-tab" onclick="showTab('admin')" data-tab="admin">⚙️ Admin</div>
+  </nav>
+  <main id="main-content"><div class="loading"><div class="spinner"></div><br>Cargando...</div></main>
+</div>
+<!-- LESSON OVERLAY -->
+<div id="lesson-overlay">
+  <div class="lesson-topbar">
+    <span class="lesson-topbar-title" id="lesson-week-label">Semana 1</span>
+    <div class="lesson-prog-bar"><div class="lesson-prog-fill" id="lesson-prog-fill" style="width:0%"></div></div>
+    <button class="btn-close-lesson" onclick="closeLesson()">✕ Cerrar</button>
+  </div>
+  <div class="lesson-body"><div class="lesson-inner" id="lesson-content"></div></div>
+  <div class="lesson-footer">
+    <button class="btn-lesson-nav btn-lesson-prev" id="btn-prev" onclick="lessonNav(-1)">← Anterior</button>
+    <span class="lesson-counter" id="lesson-counter"></span>
+    <button class="btn-lesson-nav btn-lesson-next" id="btn-next" onclick="lessonNav(1)">Siguiente →</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// SUPABASE
+// ══════════════════════════════════════════
+const SUPABASE_URL = 'https://kgtzporexbtfjmnqxoiq.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_v6w_tf6N0Zq3tGL7ZuR9pQ_JOVuJu_w';
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ══════════════════════════════════════════
+// ESTADO
+// ══════════════════════════════════════════
+let currentUser=null,currentProfile=null,userProgress={},quizResults={};
+let lessonState={week:1,idx:0,answered:false};
+
+// ══════════════════════════════════════════
+// DATOS — SEMANAS (resumen)
+// ══════════════════════════════════════════
+const WEEKS={
+  1:{title:'Diagnóstico e Introducción al Módulo AR',subtitle:'Visión general y captura de cobranza diaria',icon:'🔍',resultado:'El equipo comprende el alcance del módulo AR y domina la captura de cobranza diaria.'},
+  2:{title:'Cobranza y Seguimiento a Clientes',subtitle:'Gestión de cobros, estados de cuenta y conciliaciones',icon:'💼',resultado:'El equipo gestiona activamente la cobranza y analiza estados de cuenta con precisión.'},
+  3:{title:'Facturación — Vaciado de Embarques',subtitle:'Tipos de transacciones, creación de facturas y amarre',icon:'📄',resultado:'El equipo ejecuta el proceso de facturación correctamente y realiza el amarre sin omisiones.'},
+  4:{title:'Cierre AR, Reportes y Evaluación Final',subtitle:'Cierre mensual, Aging Report y evaluación',icon:'🏆',resultado:'El equipo ejecuta el cierre mensual de AR de forma autónoma y genera reportes correctos.'}
+};
+
+// ══════════════════════════════════════════
+// LECCIONES DETALLADAS
+// ══════════════════════════════════════════
+const LESSONS={
+1:[
+{title:'¿Qué es el Módulo AR de Oracle?',sub:'Visión general y arquitectura',
+explanation:'El módulo AR (Accounts Receivable) de Oracle EBS V12 es el corazón de la gestión de cuentas por cobrar. Aquí se registran todas las facturas emitidas a clientes, los pagos que realizan y el seguimiento de los saldos pendientes.\n\nSu función principal es responder en todo momento a la pregunta: ¿cuánto nos deben nuestros clientes y desde cuándo? La información de AR alimenta directamente al módulo GL (Contabilidad General) y se relaciona con OM (Gestión de Órdenes) y Cash Management (Tesorería).',
+path:['Receivables','Responsibilities','AR Superuser'],
+tips:[
+{type:'tip',title:'💡 Dato clave',text:'Todo lo que registres en AR genera automáticamente asientos contables en GL. Por eso es tan importante capturar correctamente desde el inicio.'},
+{type:'warn',title:'⚠️ Precaución',text:'Nunca trabajes directamente en producción para hacer pruebas. Usa el ambiente de pruebas (sandbox) de tu empresa.'}
+],
+mq:{q:'¿Cuál es la función principal del módulo AR en Oracle?',opts:['Gestionar compras a proveedores','Controlar los saldos que deben los clientes y registrar sus pagos','Administrar el inventario del almacén','Generar reportes financieros de inversiones'],correct:1,exp:'AR = Accounts Receivable = Cuentas por Cobrar. Su función principal es controlar cuánto nos deben los clientes y registrar sus pagos.'}},
+
+{title:'Captura de Cobranza Diaria',sub:'Procedimiento paso a paso en Oracle',
+explanation:'La captura de cobranza diaria es el proceso de registrar en Oracle todos los pagos que los clientes depositaron o transfirieron ese día. Es una actividad crítica: si no se captura a tiempo, el estado de cuenta del cliente muestra saldos incorrectos.\n\nCada pago se registra como un "Recibo" (Receipt). Hay dos tipos principales:\n• Standard Receipt: el cliente pagó una o varias facturas específicas.\n• Miscellaneous Receipt: se recibió dinero que no corresponde a facturas (comisiones bancarias reembolsadas, intereses ganados, etc.)',
+path:['Receivables','Receipts','Receipts','New'],
+tips:[
+{type:'tip',title:'💡 Buena práctica',text:'Captura la cobranza todos los días antes de las 11 am. Así el equipo de crédito y los clientes tienen información actualizada en tiempo real.'},
+{type:'warn',title:'⚠️ Error frecuente',text:'No confundas el monto depositado con el monto de la factura. Algunos clientes descuentan comisiones bancarias al transferir — ese diferencial va como Miscellaneous.'}
+],
+mq:{q:'Un cliente transfirió $50,000 para pagar su factura. ¿Qué tipo de recibo creas?',opts:['Miscellaneous Receipt porque es una transferencia bancaria','Standard Receipt porque el pago corresponde a una factura específica del cliente','Debit Memo para registrar el ingreso','No se registra hasta que llegue el estado de cuenta bancario'],correct:1,exp:'Standard Receipt se usa siempre que el cliente paga contra facturas específicas. La Miscellaneous es para ingresos que no son pagos de facturas de clientes.'}},
+
+{title:'Tipos de Recibos: Standard vs. Miscellaneous',sub:'Cuándo usar cada tipo y por qué importa',
+explanation:'Elegir el tipo de recibo correcto es fundamental para que la contabilidad cuadre.\n\nStandard Receipt:\n• El cliente X pagó sus facturas.\n• Oracle aplica el recibo contra las facturas pendientes del cliente.\n• El asiento contable: Débito Banco / Crédito Cuentas por Cobrar.\n\nMiscellaneous Receipt:\n• Se recibe dinero que no es cobro de facturas.\n• Requiere seleccionar una "Activity" que define la cuenta contable destino.\n• Ejemplo: banco reembolsó comisión cobrada de más → Activity: "Comisión Bancaria Recuperada".\n• El asiento contable: Débito Banco / Crédito [cuenta definida en la Activity].',
+path:['Receivables','Receipts','Receipts','New','Type: Miscellaneous','Activity: seleccionar'],
+tips:[
+{type:'tip',title:'💡 Cómo identificarlo',text:'Si en el estado de cuenta bancario el concepto dice "PAGO CLIENTE X" → Standard. Si dice "COMISIÓN INTERBANCARIA" o "INTERÉS" → Miscellaneous.'},
+{type:'warn',title:'⚠️ Error de contabilidad',text:'Usar Miscellaneous donde debería ser Standard (o viceversa) causa descuadres en el balance de AR vs. GL. Siempre valida con tu contadora supervisora si tienes duda.'}
+],
+mq:{q:'El banco cobró una comisión de $450 que tú no autorizaste y la reembolsó. ¿Cómo lo registras en AR?',opts:['Standard Receipt a nombre del banco','Miscellaneous Receipt con la Activity correspondiente a recuperación de comisión','Invoice por $450 al banco','No se registra en AR, va directo a GL'],correct:1,exp:'El reembolso de una comisión bancaria no es un pago de cliente, por lo tanto es Miscellaneous Receipt. La Activity que selecciones define la cuenta contable donde se abonará el ingreso.'}},
+
+{title:'Actividades (Activities) en Oracle AR',sub:'Configuración y uso para clasificar ingresos',
+explanation:'Las "Activities" son catálogos que definen el tratamiento contable de los Miscellaneous Receipts. Cada Activity está ligada a una cuenta del catálogo contable.\n\nEjemplos comunes de Activities:\n• Comisión bancaria cobrada de más (reembolso)\n• Interés ganado en cuenta bancaria\n• Ajuste de redondeo\n• Depósito en garantía\n\nCuando creas un Miscellaneous Receipt, Oracle te pide seleccionar la Activity. Esa selección determina a qué cuenta contable se registra el ingreso.',
+path:['Receivables','Setup','Receipts','Receivables Activities','New'],
+tips:[
+{type:'tip',title:'💡 Organización',text:'Trabaja con tu área contable para definir y nombrar las Activities de manera clara. Nombres descriptivos como "Comisión Bancaria - Recupero" evitan confusiones al capturar.'},
+{type:'warn',title:'⚠️ No improvises',text:'No crees Activities nuevas sin consultar a tu supervisora. Una Activity mal configurada puede afectar los reportes contables de todo el mes.'}
+],
+mq:{q:'¿Para qué sirve seleccionar una "Activity" al crear un Miscellaneous Receipt?',opts:['Para asignar el cobro a un cliente específico','Para definir la cuenta contable donde se registrará el ingreso misceláneo','Para bloquear el recibo hasta que sea aprobado','Para enviar un correo automático al cliente'],correct:1,exp:'La Activity define el tratamiento contable: determina a qué cuenta del catálogo contable se registrará el monto del Miscellaneous Receipt. Es la clave del asiento contable correcto.'}},
+
+{title:'Configuración de Métodos de Recibo',sub:'Setup > Receipts > Receipt Classes',
+explanation:'Los Métodos de Recibo definen cómo se recibirán los pagos: transferencia, cheque, efectivo, etc. Esta configuración es necesaria para que Oracle sepa a qué cuenta bancaria asociar cada recibo y cómo contabilizarlo.\n\nComponentes de un Receipt Class:\n• Nombre: identifica el método (ej. "Transferencia SPEI")\n• Método de creación: Manual o Automático\n• Método de remesa: Standard\n• Cuenta bancaria: la cuenta donde se recibe el dinero\n• Clearing automático: si se aplica inmediato o requiere conciliación manual',
+path:['Receivables','Setup','Receipts','Receipt Classes','New'],
+tips:[
+{type:'tip',title:'💡 Práctica',text:'Normalmente esta configuración ya está hecha. Lo que debes saber es seleccionar el método correcto al crear recibos: usa "Transferencia SPEI" para transferencias, "Cheque" para cheques, etc.'},
+{type:'warn',title:'⚠️ Bancos correctos',text:'Asegúrate de que el método de recibo que seleccionas corresponda al banco donde realmente cayó el dinero. Un error aquí afecta la conciliación bancaria.'}
+],
+mq:{q:'¿Qué determina la configuración del Método de Recibo en Oracle AR?',opts:['El color del recibo en pantalla','Cómo se identifica el tipo de pago y a qué cuenta bancaria se asocia el cobro','El límite de crédito del cliente','El plazo de pago de las facturas'],correct:1,exp:'El Método de Recibo (Receipt Class) define el tipo de pago (transferencia, cheque, etc.) y lo vincula con la cuenta bancaria correspondiente en Oracle, permitiendo la conciliación automática.'}},
+
+{title:'Configuración de un Cliente Nuevo',sub:'Datos requeridos y ruta en Oracle',
+explanation:'Crear un cliente correctamente desde el inicio evita problemas futuros en facturación, cobranza y conciliaciones. Un cliente mal configurado puede causar que sus facturas no se generen correctamente o que los recibos no se apliquen bien.\n\nDatos obligatorios:\n• Nombre/Razón social completa (exactamente como en el RFC)\n• RFC o Tax ID\n• Dirección fiscal completa (calle, número, colonia, CP, ciudad, estado)\n• Perfil de cliente (términos de pago, límite de crédito)\n• Cuenta contable AR asignada\n• Método de pago preferido\n\nDatos importantes opcionales:\n• Contacto de cobros (nombre, teléfono, correo)\n• Notas especiales de cobranza',
+path:['Receivables','Customers','Standard','New'],
+tips:[
+{type:'tip',title:'💡 Verifica el RFC',text:'Siempre valida el RFC del cliente con su constancia de situación fiscal antes de capturarlo. Un RFC incorrecto invalida las facturas fiscales emitidas.'},
+{type:'warn',title:'⚠️ Duplicados',text:'Antes de crear un cliente, busca si ya existe. Los duplicados generan confusión en los estados de cuenta y dificultan la cobranza.'}
+],
+mq:{q:'¿Cuál de estos datos es INDISPENSABLE para crear un cliente en Oracle AR?',opts:['El logotipo de la empresa cliente','RFC/Tax ID y dirección fiscal completa','El nombre del director general del cliente','El historial bancario del cliente'],correct:1,exp:'El RFC y la dirección fiscal son datos fundamentales porque son necesarios para la emisión de CFDI (facturas fiscales). Sin ellos, no se pueden emitir facturas válidas al cliente.'}}
+],
+
+2:[
+{title:'Ciclo Completo de Cobranza',sub:'Del saldo pendiente al pago aplicado',
+explanation:'El ciclo de cobranza en AR tiene 5 etapas claras:\n\n1. FACTURA EMITIDA → el cliente tiene un saldo pendiente en Oracle.\n2. SEGUIMIENTO → se revisa el Aging para identificar facturas vencidas y se contacta al cliente.\n3. COMPROMISO DE PAGO → el cliente confirma fecha y monto de pago.\n4. REGISTRO DEL PAGO → al recibir el depósito, se crea el Standard Receipt.\n5. APLICACIÓN → el recibo se aplica a las facturas específicas → saldo del cliente se reduce.\n\nCuando el recibo está "Applied", el ciclo se completa para esa factura.',
+path:['Receivables','Receipts','Receipts','New'],
+tips:[
+{type:'tip',title:'💡 Seguimiento efectivo',text:'Prioriza clientes por monto y antigüedad. Un cliente con $500,000 vencido a 45 días es más urgente que diez clientes con $5,000 vencidos a 15 días.'},
+{type:'warn',title:'⚠️ Recibos "Unapplied"',text:'Un recibo en estado "Unapplied" significa que el dinero está en el sistema pero no aplicado a facturas. El saldo del cliente NO se reduce hasta aplicarlo. Revisa diariamente que no queden recibos sin aplicar.'}
+],
+mq:{q:'¿Qué status tiene un recibo en Oracle AR cuando ya fue aplicado correctamente a las facturas del cliente?',opts:['Unapplied','Unidentified','Applied','Complete'],correct:2,exp:'"Applied" confirma que el recibo fue correctamente asignado a facturas específicas del cliente y el saldo se redujo. "Unapplied" = dinero recibido pero no asignado. "Unidentified" = no sabemos de qué cliente es.'}},
+
+{title:'Estados de Cuenta de Clientes',sub:'Generación, lectura e interpretación',
+explanation:'El Estado de Cuenta es el resumen de toda la actividad de un cliente en un período: facturas emitidas, pagos recibidos y saldo actual. Es la herramienta principal de comunicación con el cliente para cobrar.\n\nCómo leer un estado de cuenta:\n• Saldo inicial del período\n• (+) Facturas emitidas en el período\n• (+/-) Notas de crédito/débito aplicadas\n• (-) Pagos recibidos y aplicados\n• = Saldo final actual\n\nLos saldos también se muestran por antigüedad: corriente, 1-30 días, 31-60, 61-90, +90 días.',
+path:['Receivables','Reports','Listing','Customer Statements'],
+tips:[
+{type:'tip',title:'💡 Cuándo enviarlo',text:'Envía el estado de cuenta al cliente al inicio de mes (con el cierre del mes anterior) y cada vez que el cliente lo solicite o cuando vayas a cobrarle.'},
+{type:'warn',title:'⚠️ Verifica antes de enviar',text:'Siempre revisa el estado de cuenta antes de enviarlo al cliente. Una diferencia no resuelta o un pago no aplicado puede generar disputas innecesarias.'}
+],
+mq:{q:'Si un cliente dice "yo ya pagué esa factura", ¿cuál es el primer paso que debes dar en Oracle AR?',opts:['Cancelar la factura inmediatamente','Generar el estado de cuenta del cliente para ver si el pago fue registrado y aplicado en el sistema','Pedirle al cliente que vuelva a pagar','Ignorarlo hasta el cierre de mes'],correct:1,exp:'El estado de cuenta muestra el historial completo del cliente. Si el pago fue capturado y aplicado, aparecerá ahí. Si no aparece, hay que investigar si fue capturado pero no aplicado (Unapplied) o si simplemente no fue registrado.'}},
+
+{title:'Registro de Depósitos de Clientes',sub:'Pagos anticipados y abonos a cuenta',
+explanation:'Cuando un cliente hace un depósito anticipado (antes de que exista la factura) o un pago a cuenta (sin especificar a qué factura aplica), el proceso es:\n\n1. Crear Standard Receipt con los datos del cliente y el monto recibido.\n2. NO aplicar a ninguna factura → el recibo queda en status "Unapplied".\n3. Cuando se emita la factura correspondiente, ir al recibo y aplicarlo.\n\n¿Por qué no esperar a tener la factura? Porque el dinero ya llegó al banco y debe estar reflejado en Oracle inmediatamente para que el estado de cuenta del cliente y la conciliación bancaria sean correctos.',
+path:['Receivables','Receipts','Receipts','New','(no aplicar facturas)','Save'],
+tips:[
+{type:'tip',title:'💡 Identifícalos claramente',text:'En el campo "Comments" del recibo escribe: "Depósito anticipado - factura pendiente de emitir" o "Pago a cuenta - pendiente confirmar aplicación". Así cualquier persona del equipo sabe el estado.'},
+{type:'warn',title:'⚠️ Revisa los Unapplied',text:'Al cierre de cada mes, asegúrate de que no queden recibos Unapplied sin justificación. Son dinero "flotando" que afecta el balance de AR.'}
+],
+mq:{q:'Un cliente llama y dice que depositó $80,000 como anticipo pero aún no le has emitido factura. ¿Cómo lo registras?',opts:['Esperas a emitir la factura antes de registrar nada','Creas el Standard Receipt del cliente por $80,000 y lo dejas Unapplied hasta tener la factura','Creas una factura provisional por $80,000','Registras el depósito directamente en GL'],correct:1,exp:'El dinero ya llegó al banco → debe reflejarse en Oracle inmediatamente. Se crea el Standard Receipt por $80,000 y queda Unapplied. Cuando se emita la factura, se aplica ese recibo contra la nueva factura.'}},
+
+{title:'Diferencias, Notas de Crédito y Conciliaciones',sub:'Identificación y resolución de discrepancias',
+explanation:'Las diferencias son situaciones donde el monto pagado por el cliente no coincide con el saldo de la factura. Son muy comunes y hay que saber resolverlas:\n\nTipos de diferencias más comunes:\n• Cliente pagó de menos: quizás aplicó una nota de crédito que no hemos registrado, o hay un descuento acordado.\n• Cliente pagó de más: el excedente se deja como Unapplied y se aplica a la próxima factura.\n• Cliente deduce comisión bancaria: se registra el pago por el neto y la comisión como Miscellaneous.\n\nNota de Crédito (Credit Memo): documento que reduce el saldo de una factura. Se emite cuando hay devolución de mercancía, error de precio, o descuento posterior.',
+path:['Receivables','Transactions','Transactions','New','Type: Credit Memo'],
+tips:[
+{type:'tip',title:'💡 Documenta todo',text:'Cuando identifiques una diferencia, documenta en el sistema el motivo. Esto facilita las auditorías y evita que el mismo problema se repita mes a mes.'},
+{type:'warn',title:'⚠️ No canceles facturas sin autorización',text:'Emitir una nota de crédito implica reducir los ingresos registrados. Siempre requiere aprobación de tu supervisora antes de proceder.'}
+],
+mq:{q:'Un cliente pagó $95,000 pero su factura era de $100,000. Dice que le aplican un descuento por volumen de $5,000. ¿Cómo resuelves esto en AR?',opts:['Cancelas la factura y emites una nueva por $95,000','Aplicas el recibo de $95,000 y la diferencia de $5,000 se resuelve emitiendo una Nota de Crédito por $5,000 (previa autorización)','Creas otro recibo por $5,000 a nombre del cliente','Dejas la diferencia para el siguiente mes'],correct:1,exp:'El proceso correcto: aplicar el recibo de $95,000 a la factura (quedará un saldo de $5,000), luego emitir una Nota de Crédito por $5,000 que justifique el descuento (con autorización). La nota de crédito se aplica a la factura y el saldo queda en cero.'}},
+
+{title:'Seguimiento de Cartera — Aging Report',sub:'Análisis de antigüedad y priorización',
+explanation:'El Aging Report (Reporte de Antigüedad de Cartera) es el reporte más importante de AR. Muestra cuánto nos deben los clientes y hace cuántos días vencieron sus facturas.\n\nBuckets estándar:\n• Corriente (no vencido): facturas dentro del plazo acordado.\n• 1-30 días: vencimiento reciente, primer recordatorio.\n• 31-60 días: gestión activa, llamada telefónica.\n• 61-90 días: urgente, escalar con el área comercial.\n• +90 días: crítico, posible incobrable.\n\nÚsalo todos los días para saber a qué clientes llamar y en qué orden.',
+path:['Receivables','Reports','Collections','Aging','4-Bucket Aging'],
+tips:[
+{type:'tip',title:'💡 Frequencia',text:'Genera el Aging Report cada mañana antes de empezar las llamadas de cobranza. Imprime o exporta a Excel para hacer anotaciones de tus gestiones.'},
+{type:'warn',title:'⚠️ Fecha de corte',text:'Siempre usa "hoy" como fecha de corte al Aging. Si usas una fecha pasada, los datos no reflejan la situación actual y podrías llamar a clientes que ya pagaron.'}
+],
+mq:{q:'En el Aging Report, un cliente aparece con $200,000 en el bucket "61-90 días". ¿Qué significa?',opts:['La factura vence en 61-90 días','Tiene $200,000 en facturas que debieron pagarse hace entre 61 y 90 días y siguen sin cobrar','El cliente tiene 61-90 días siendo cliente de la empresa','Hay un error en el sistema'],correct:1,exp:'En el Aging, los buckets miden días de ATRASO desde la fecha de vencimiento. "61-90 días" significa que esas facturas debieron pagarse hace entre 61 y 90 días. Es una situación urgente que requiere gestión inmediata.'}},
+
+{title:'Estado de Cuenta Individual del Cliente',sub:'Cómo generarlo desde Oracle AR',
+explanation:'Oracle AR permite generar el Estado de Cuenta individual de cada cliente directamente desde el sistema. Este reporte muestra todas las transacciones del cliente (facturas, pagos, notas de crédito) y su saldo actual.\n\nProceso para generar el Estado de Cuenta:\n1. Ir al menú View > Requests (Solicitudes)\n2. Hacer clic en "Submit a New Request"\n3. Buscar y seleccionar el reporte: AI Customer Account Statement (también puede aparecer como "AI Estado de Cuenta Cliente")\n4. Especificar los parámetros:\n   • Fecha final del corte (As of Date)\n   • Cliente a generar (buscar por nombre o número de cliente)\n5. Ejecutar el reporte\n6. Descargar o imprimir el resultado para enviar al cliente\n\nEste estado de cuenta es el documento oficial que se comparte con el cliente para confirmar saldos, gestionar cobranza y resolver diferencias.',
+path:['View','Requests','Submit a New Request','AI Customer Account Statement','Parámetros: fecha final + cliente','Ejecutar'],
+tips:[
+{type:'tip',title:'💡 Frecuencia recomendada',text:'Genera el estado de cuenta de tus clientes con saldo pendiente al menos una vez por semana. Así puedes enviarlo de forma proactiva y darle seguimiento puntual a la cobranza.'},
+{type:'warn',title:'⚠️ Revisa antes de enviar',text:'Antes de enviar el estado de cuenta al cliente, verifica que todos los recibos estén aplicados correctamente en Oracle. Un pago sin aplicar hará que el saldo aparezca mayor al real y puede generar disputas innecesarias.'}
+],
+mq:{q:'Vas a llamarle a un cliente para cobrarle. ¿Qué debes hacer primero en Oracle AR?',opts:['Llamar directamente sin consultar el sistema','Generar el Estado de Cuenta del cliente desde View > Requests para tener el saldo actualizado al momento de la llamada','Enviar un correo sin adjuntar nada','Esperar a que el cliente te llame primero'],correct:1,exp:'Siempre genera el Estado de Cuenta actualizado antes de contactar al cliente. Tener el saldo exacto, las facturas vencidas y los pagos aplicados frente a ti hace la gestión de cobranza más efectiva y profesional.'}}
+],
+
+3:[
+{title:'Tipos de Transacciones en AR Oracle',sub:'Invoice, Credit Memo y Debit Memo',
+explanation:'Oracle AR maneja 3 tipos de transacciones que debes conocer perfectamente:\n\n📄 INVOICE (Factura): documento que crea un cargo al cliente por bienes o servicios entregados. Aumenta el saldo que nos debe.\n\n➖ CREDIT MEMO (Nota de Crédito): reduce el saldo de una factura. Se emite por devoluciones, descuentos o errores en la factura original.\n\n➕ DEBIT MEMO (Nota de Débito): aumenta el saldo del cliente. Se usa para cargar intereses por mora, gastos adicionales o correcciones al alza.',
+path:['Receivables','Transactions','Transactions','New','seleccionar Type'],
+tips:[
+{type:'tip',title:'💡 Regla simple',text:'Invoice y Debit Memo = el cliente nos debe más. Credit Memo = el cliente nos debe menos.'},
+{type:'warn',title:'⚠️ No improvises el tipo',text:'Usar el tipo de transacción incorrecto afecta los reportes y la contabilidad. Si tienes duda sobre qué tipo usar, consulta antes de crear la transacción.'}
+],
+mq:{q:'Un cliente devolvió mercancía por $15,000. ¿Qué tipo de transacción creas en Oracle AR?',opts:['Invoice por $15,000','Debit Memo por $15,000','Credit Memo por $15,000','Standard Receipt por $15,000'],correct:2,exp:'La devolución de mercancía reduce lo que nos debe el cliente, por lo tanto se emite una Credit Memo (Nota de Crédito) que se aplica a la factura original, reduciendo su saldo.'}},
+
+{title:'Proceso de Facturación en Oracle AR',sub:'Creación manual de facturas',
+explanation:'Cuando necesitas crear una factura en AR, el proceso es:\n\n1. Ve a Transactions > Transactions > New\n2. Selecciona el Tipo: Invoice\n3. Ingresa la fecha de transacción y fecha de contabilización\n4. Selecciona el cliente (busca por nombre o RFC)\n5. Selecciona los Términos de Pago (ej. "Net 30")\n6. En la pestaña "Lines" agrega los conceptos: descripción, cantidad, precio unitario, impuesto\n7. Revisa el total con impuestos\n8. Haz clic en "Complete" para finalizar la factura\n\n⚠️ Una vez en "Complete", la factura ya está firme y genera asiento contable.',
+path:['Receivables','Transactions','Transactions','New','Type: Invoice','Lines','Complete'],
+tips:[
+{type:'tip',title:'💡 Verifica antes de completar',text:'Una vez que haces "Complete", la factura es difícil de cancelar. Revisa cliente, monto, impuesto y fecha antes de completar.'},
+{type:'warn',title:'⚠️ Status "Incomplete"',text:'Si la factura queda en "Incomplete" hay un error: puede ser cuenta contable inválida, cliente sin dirección fiscal, o impuesto mal configurado. Corrígelo antes de completar.'}
+],
+mq:{q:'¿Qué significa que una factura en Oracle AR quede en status "Incomplete"?',opts:['La factura fue completada con éxito','Hay un error que impide finalizarla (datos incompletos o inválidos) y debe corregirse','La factura está siendo revisada por contabilidad','Es el status normal de todas las facturas nuevas'],correct:1,exp:'"Incomplete" indica un problema que Oracle detectó al intentar completar la factura: puede ser el cliente sin RFC capturado, una cuenta contable inválida, tipo de transacción mal configurado, etc. Debe corregirse antes de que la factura sea válida.'}},
+
+{title:'AutoInvoice — Vaciado de Embarques',sub:'Generación automática de facturas desde OM',
+explanation:'AutoInvoice es el proceso más poderoso de AR: toma los embarques confirmados del módulo de Órdenes (OM) y los convierte automáticamente en facturas en AR. Así no tienes que crear facturas manualmente una por una.\n\nFlujo del proceso:\n1. El almacén confirma la entrega del embarque en OM.\n2. La línea de la orden pasa a "Shipped" / "Invoiced".\n3. Ejecutas AutoInvoice en AR para procesar todas las líneas pendientes de facturar.\n4. Oracle crea las facturas automáticamente.\n5. Revisas las excepciones (errores que AutoInvoice no pudo procesar).\n6. Corriges los errores y vuelves a ejecutar.\n\nEsta actividad se hace diariamente o según la frecuencia que defina tu empresa.',
+path:['Receivables','Interfaces','AutoInvoice','Run AutoInvoice'],
+tips:[
+{type:'tip',title:'💡 Revisa las excepciones',text:'Siempre revisa el log de AutoInvoice después de ejecutarlo. Las "exceptions" son embarques que no se pudieron facturar por algún error — si los ignoras, esos embarques quedarán sin facturar.'},
+{type:'warn',title:'⚠️ Ejecuta en el período correcto',text:'Asegúrate de que el período AR esté abierto antes de ejecutar AutoInvoice. Si el período está cerrado, las facturas no se contabilizarán.'}
+],
+mq:{q:'Ejecutaste AutoInvoice y aparecen 3 líneas en "Exceptions". ¿Qué debes hacer?',opts:['Ignorarlas, solo son advertencias','Investigar cada excepción, corregir el error de raíz y volver a ejecutar AutoInvoice para esas líneas','Cancelar esas órdenes en OM','Crear las facturas manualmente sin corregir el error'],correct:1,exp:'Las excepciones de AutoInvoice son embarques que NO pudieron convertirse en facturas por algún error. Debes investigar cada una, corregir el problema (ej. cliente sin RFC, cuenta inválida) y re-ejecutar para que esos embarques se facturen correctamente.'}},
+
+{title:'Amarre de Facturación',sub:'Conciliación embarques vs. facturas',
+explanation:'El Amarre de Facturación es la reconciliación mensual que garantiza que cada embarque tiene su factura y cada factura tiene su embarque. Es la prueba de que no perdiste ingresos.\n\nProceso:\n1. Obtén el reporte de embarques del período desde OM (Shipping > Reports).\n2. Compara contra el listado de facturas emitidas en AR del mismo período.\n3. Identifica:\n   • Embarques sin factura (faltante de ingreso)\n   • Facturas sin embarque (posible factura errónea)\n4. Documenta y corrige cada diferencia.\n\nUn amarre limpio = 0 diferencias entre lo que se embarcó y lo que se facturó.',
+path:['OM / Shipping','Reports','Shipping','vs.','Receivables','Transactions','Transaction Register'],
+tips:[
+{type:'tip',title:'💡 Hazlo semanalmente',text:'No esperes al cierre del mes para hacer el amarre. Si lo haces semanalmente, las diferencias son pocas y fáciles de resolver. Al cierre del mes solo confirmas que todo cuadra.'},
+{type:'warn',title:'⚠️ Embarque sin factura = pérdida de ingreso',text:'Un embarque que no fue facturado significa que entregaste mercancía pero nunca le cobrarás al cliente a menos que lo detectes y factures. Esto impacta directamente los ingresos de la empresa.'}
+],
+mq:{q:'Al hacer el amarre, encuentras un embarque del día 15 que no tiene factura en AR. ¿Qué haces?',opts:['Lo ignoras porque ya pasó','Investigas si hay un error en AutoInvoice para ese embarque, lo corriges y ejecutas AutoInvoice nuevamente para generar la factura','Cancelar el embarque en OM','Crear una factura manual por el monto estimado sin verificar'],correct:1,exp:'Un embarque sin factura debe facturarse. El primer paso es investigar por qué AutoInvoice no lo procesó (puede ser un error en los datos del cliente u orden), corregirlo y ejecutar nuevamente para que se genere la factura correcta.'}},
+
+{title:'Errores Comunes en Facturación',sub:'Cómo identificarlos y corregirlos',
+explanation:'Los errores más frecuentes en facturación y cómo resolverlos:\n\n❌ Cliente sin RFC capturado → AutoInvoice falla. Solución: actualizar RFC en el maestro de clientes.\n\n❌ Cuenta contable inválida → el tipo de transacción apunta a una cuenta que ya no existe. Solución: actualizar el tipo de transacción con la cuenta correcta.\n\n❌ Período cerrado → no se pueden crear transacciones en ese período. Solución: cambiar la fecha de contabilización al período abierto actual.\n\n❌ Cliente inactivo → el cliente fue bloqueado en el sistema. Solución: reactiva el cliente o usa el cliente correcto.\n\n❌ Precio/cantidad en cero → la línea de la orden no tiene precio. Solución: actualizar en OM y volver a facturar.',
+path:['Receivables','Interfaces','AutoInvoice','Exceptions'],
+tips:[
+{type:'tip',title:'💡 Lee el mensaje de error completo',text:'Oracle siempre describe el error. Lee el mensaje con atención antes de buscar solución — generalmente te dice exactamente qué falta o qué está mal.'},
+{type:'warn',title:'⚠️ No canceles para "limpiar"',text:'Nunca canceles transacciones con error solo para que desaparezcan del log. El error subyacente seguirá existiendo y causará problemas. Corrígelo correctamente.'}
+],
+mq:{q:'AutoInvoice muestra el error: "Invalid GL Account". ¿Cuál es la causa más probable?',opts:['El cliente tiene saldo a favor','El tipo de transacción apunta a una cuenta contable que ya no existe o fue inhabilitada en GL','La factura tiene fecha futura','El sistema está en mantenimiento'],correct:1,exp:'"Invalid GL Account" significa que la cuenta contable configurada en el tipo de transacción ya no está activa o no existe en el catálogo de cuentas actual. Hay que actualizar la configuración del tipo de transacción con la cuenta correcta.'}},
+
+{title:'Archivo de Embarques y Control Documental',sub:'Qué archivar y cómo mantenerlo al día',
+explanation:'Cada embarque debe tener un expediente documental completo. Estos documentos son la evidencia legal de la operación y son esenciales para:\n• Cobrar al cliente (demostrar que recibió la mercancía)\n• Auditorías fiscales del SAT\n• Disputas o reclamaciones del cliente\n\nDocumentos por embarque:\n1. Remisión firmada de conformidad por el cliente\n2. CFDI (factura electrónica timbrada por el SAT)\n3. Guía de envío del transportista (carta porte)\n4. Orden de compra del cliente (si aplica)\n\nEl archivo debe estar al día: si un embarque del lunes no tiene su documentación completa el martes, hay que investigar de inmediato.',
+path:['Control documental físico / digital','por embarque / por cliente / por mes'],
+tips:[
+{type:'tip',title:'💡 Digitaliza',text:'Guarda copia digital de cada remisión firmada en una carpeta organizada por mes y cliente. Esto facilita la consulta rápida durante cobranza o auditorías.'},
+{type:'warn',title:'⚠️ Remisión sin firma = no cobras',text:'Sin la remisión firmada, el cliente puede reclamar que nunca recibió la mercancía y negarse a pagar. La firma del receptor es tu principal evidencia.'}
+],
+mq:{q:'¿Cuál de estos documentos es el más importante para demostrar que el cliente recibió la mercancía y debe pagar?',opts:['El correo electrónico donde se confirmó el pedido','La remisión firmada de conformidad por el receptor en el cliente','La factura electrónica (CFDI)','El reporte de embarques de Oracle OM'],correct:1,exp:'La remisión firmada por el receptor en las instalaciones del cliente es la evidencia legal de que la mercancía fue entregada y aceptada. Sin ella, el cliente puede disputar haber recibido el pedido y negarse a pagar.'}}
+],
+
+4:[
+{title:'Checklist de Cierre Mensual AR',sub:'Actividades previas obligatorias antes del cierre',
+explanation:'El cierre mensual de AR es un proceso formal que no debe hacerse a la ligera. Estas son las actividades que debes completar ANTES de ejecutar el cierre:\n\n☐ Verificar que no haya facturas en status "Incomplete"\n☐ Aplicar todos los recibos "Unapplied" que sea posible\n☐ Resolver recibos "Unidentified" (dinero sin cliente asignado)\n☐ Conciliar con el estado de cuenta bancario del mes\n☐ Verificar el amarre de facturación (embarques vs. facturas)\n☐ Envío de factura a Blu Capital\n☐ Envío de factura de Corrigo a RE\n☐ Revisar que filiales hayan pagado sus facturas\n☐ Ejecutar Transfer to GL\n☐ Obtener visto bueno de Contabilidad\n\nSolo entonces se procede a cerrar el período.',
+path:['Checklist manual','→','Receivables','Control','Accounting','Open/Close Periods'],
+tips:[
+{type:'tip',title:'💡 Imprime el checklist',text:'Imprime el checklist de cierre y ve tachando cada punto conforme lo completes. Así tienes evidencia física de que seguiste el proceso correctamente.'},
+{type:'warn',title:'⚠️ El cierre es irreversible',text:'Una vez que cierras el período en Oracle AR, NO puedes crear ni modificar transacciones con fecha dentro de ese período. Asegúrate de que todo esté correcto antes de cerrar.'}
+],
+mq:{q:'¿Cuál es la consecuencia de cerrar el período en AR sin haber ejecutado primero el "Transfer to GL"?',opts:['No pasa nada, Oracle lo hace automáticamente después','Las transacciones del período no quedarán registradas en Contabilidad (GL), generando diferencias entre AR y los estados financieros','El sistema se bloqueará hasta el mes siguiente','Solo afecta los reportes de cobranza'],correct:1,exp:'Transfer to GL (o Create Accounting) es el proceso que envía los asientos contables de AR al módulo de Contabilidad General. Si cierras AR sin ejecutarlo, habrá diferencias entre el saldo de cuentas por cobrar en AR y en los estados financieros.'}},
+
+{title:'Cierre del Período en Oracle AR',sub:'Pasos técnicos y validaciones',
+explanation:'El proceso técnico de cierre del período en Oracle AR:\n\n1. EJECUTAR CREATE ACCOUNTING: Control > Accounting > Create Accounting. Procesa todas las transacciones del período y genera los asientos en GL.\n\n2. REVISAR EL LOG: verificar que no haya errores en el proceso de contabilización. Si hay errores, corregir y re-ejecutar.\n\n3. NOTIFICAR A CONTABILIDAD: informar que AR está listo para cierre y que el Journal Import puede ejecutarse en GL.\n\n4. CERRAR EL PERÍODO: Control > Accounting > Open/Close Periods. Cambiar el status del período de "Open" a "Closed".\n\n5. CONFIRMAR: el período debe quedar en "Closed" para todos los usuarios.',
+path:['Receivables','Control','Accounting','Create Accounting','→','Open/Close Periods','Closed'],
+tips:[
+{type:'tip',title:'💡 Coordina con Contabilidad',text:'El cierre de AR debe coordinarse con el equipo de Contabilidad (GL). Normalmente hay una hora y día establecidos para el cierre de cada módulo. Respeta ese calendario.'},
+{type:'warn',title:'⚠️ Solo el administrador cierra',text:'El cierre de período debe hacerlo solo la persona autorizada (normalmente la Contadora Senior o el Administrador del sistema). Si tú no tienes ese perfil, notifica que AR está listo y espera instrucciones.'}
+],
+mq:{q:'¿Qué status debe tener el período en Oracle AR después de ejecutar correctamente el cierre mensual?',opts:['Open','Future','Closed','Pending'],correct:2,exp:'"Closed" significa que el período fue cerrado correctamente y ya no se pueden registrar transacciones con fecha dentro de ese período. "Open" = sigue activo. "Future" = período aún no abierto para transacciones.'}},
+
+{title:'Aging Report — Reporte de Antigüedad',sub:'Generación, parámetros e interpretación',
+explanation:'El Aging Report es el reporte de cierre más importante de AR. Muestra la cartera total clasificada por antigüedad de vencimiento.\n\nParámetros importantes al generarlo:\n• As of Date: la fecha de corte (normalmente el último día del mes)\n• Aging Bucket: seleccionar "4-Bucket Aging" para el reporte estándar\n• Currency: MXN o la moneda que corresponda\n• Collector: puedes filtrar por cobrador o ver toda la cartera\n• Format: Detail (por factura) o Summary (por cliente)\n\nLectura del reporte:\n• Columna "Outstanding" = saldo total pendiente del cliente\n• Columnas por bucket = cómo se distribuye ese saldo por antigüedad\n• Un cliente con todo en "+90 días" es una cuenta crítica que requiere acción inmediata o provisión de incobrable.',
+path:['Receivables','Reports','Collections','Aging','4-Bucket Aging','Parameters','Run'],
+tips:[
+{type:'tip',title:'💡 Exporta a Excel',text:'Exporta el Aging Report a Excel al cierre de cada mes. Guárdalo con el nombre del período (ej. "Aging_Mayo_2026.xlsx"). Este archivo es la evidencia del estado de cartera al cierre.'},
+{type:'warn',title:'⚠️ Aging ≠ Balance total AR',text:'El Aging solo muestra transacciones abiertas (pendientes de cobro). El balance total de AR en GL incluye también las transacciones ya cobradas del período. Son reportes distintos con propósitos distintos.'}
+],
+mq:{q:'Al generar el Aging Report de cierre de mes, ¿qué fecha debes usar como "As of Date"?',opts:['La fecha de hoy','El primer día del mes que está cerrando','El último día del mes que está cerrando','La fecha en que lo generas, sin importar el período'],correct:2,exp:'Para el Aging de cierre de mes debes usar el último día del mes que estás cerrando (ej. 31 de Mayo). Esto muestra el estado exacto de la cartera al corte del período y es la fecha que verán el Director y Contabilidad en sus análisis.'}},
+
+{title:'Reporte de Cobranza Mensual',sub:'Estructura, análisis y cómo presentarlo',
+explanation:'El Reporte de Cobranza Mensual es el documento ejecutivo que resume la gestión de cobros del período. Se presenta a la dirección y al área de crédito.\n\nEstructura recomendada:\n1. Cartera total al inicio del mes\n2. Facturas emitidas en el mes\n3. Cobros realizados en el mes (por cliente o por monto)\n4. Saldo final al cierre\n5. Distribución por Aging (corriente, 30, 60, 90, +90)\n6. Efectividad de cobro: (Cobrado / Facturado) x 100%\n7. Top 5 clientes con mayor saldo pendiente\n8. Clientes críticos (+90 días) y acciones tomadas\n9. Proyección de cobro para el siguiente mes\n\nLa información base sale del Aging Report y del Transaction Register de AR.',
+path:['Aging Report','+','Transaction Register','→','Excel','→','Reporte ejecutivo'],
+tips:[
+{type:'tip',title:'💡 Sé consistente',text:'Usa siempre el mismo formato de reporte mes a mes. La dirección puede comparar fácilmente la tendencia de la cartera y evaluar si la gestión de cobranza está mejorando.'},
+{type:'warn',title:'⚠️ No presentes datos sin validar',text:'Antes de presentar el reporte, verifica que los saldos coincidan con lo que muestra Oracle. Un error en el reporte frente a la dirección daña la credibilidad del área.'}
+],
+mq:{q:'¿Cómo se calcula la "Efectividad de Cobro" en el reporte mensual?',opts:['(Facturas emitidas / Clientes activos) x 100','(Monto cobrado en el mes / Monto facturado en el mes) x 100','(Saldo final / Saldo inicial) x 100','(Días de cobro / 30) x 100'],correct:1,exp:'La efectividad de cobro = (Cobrado / Facturado) x 100. Si facturaste $1,000,000 y cobraste $850,000, tu efectividad es 85%. Es el KPI principal para medir qué tan bien está funcionando la gestión de cobranza.'}},
+
+{title:'Simulación de Cierre Completo',sub:'Repaso integral del proceso mensual',
+explanation:'Repaso del proceso completo de cierre mensual de AR, de principio a fin:\n\n✅ PASO 1 - Actividades diarias al día: cobranza capturada, recibos aplicados, embarques facturados.\n\n✅ PASO 2 - Checklist de cierre: facturas de Blu Capital y Corrigo enviadas, filiales revisadas.\n\n✅ PASO 3 - Conciliación bancaria: extracto bancario vs. recibos en AR.\n\n✅ PASO 4 - Amarre de facturación: embarques = facturas, sin diferencias.\n\n✅ PASO 5 - Create Accounting / Transfer to GL: ejecutado sin errores.\n\n✅ PASO 6 - Aging Report generado y guardado.\n\n✅ PASO 7 - Notificar a Contabilidad y esperar autorización.\n\n✅ PASO 8 - Cerrar período en Oracle AR.\n\n✅ PASO 9 - Reporte de cobranza preparado y presentado.',
+path:['Todo el módulo AR','en secuencia'],
+tips:[
+{type:'tip',title:'💡 Tiempo estimado',text:'Un cierre de AR bien ejecutado, con todo al día, toma entre 2 y 4 horas. Si te lleva más tiempo, revisa qué actividades diarias no se están haciendo a tiempo durante el mes.'},
+{type:'warn',title:'⚠️ Documenta todo el cierre',text:'Guarda evidencia de cada paso del cierre: capturas de pantalla, reportes exportados, checklist firmado. Esta documentación es tu protección en una auditoría.'}
+],
+mq:{q:'¿En qué orden deben ejecutarse estos pasos del cierre de AR?',opts:['Cerrar período → Create Accounting → Aging Report','Create Accounting → Cerrar período → Aging Report','Aging Report → Cerrar período → Create Accounting','Cerrar período → Aging Report → notificar a Contabilidad'],correct:1,exp:'El orden correcto es: (1) Create Accounting para registrar todos los asientos en GL, (2) Cerrar el período para que no se puedan hacer más cambios, (3) Generar el Aging Report como evidencia del estado final de la cartera. Cerrar el período antes de Create Accounting genera diferencias AR vs. GL.'}}
+]
+};
+
+// ══════════════════════════════════════════
+// QUIZZES SEMANALES
+// ══════════════════════════════════════════
+const QUIZZES={
+1:[
+{q:'¿Cuál es la diferencia principal entre Standard Receipt y Miscellaneous Receipt?',opts:['Son idénticos, solo difieren en nombre','Standard se aplica a facturas de cliente; Miscellaneous registra ingresos no relacionados a facturas','Miscellaneous solo se usa para devoluciones','Standard no requiere cliente'],correct:1,exp:'Standard Receipt = pago de cliente contra facturas. Miscellaneous Receipt = ingresos que no son pagos de facturas, requiere seleccionar una Activity que define la cuenta contable destino.'},
+{q:'¿En qué ruta de Oracle AR se configura el Método de Recibo?',opts:['Transactions > Transaction Types','Setup > Receipts > Receipt Classes','Customers > Payment Methods','Control > Accounting > Receipt Setup'],correct:1,exp:'La ruta es Setup > Receipts > Receipt Classes. Aquí se define la clase, método de pago y cuenta bancaria asociada.'},
+{q:'Al registrar una comisión bancaria en AR, ¿qué tipo de recibo usas?',opts:['Standard Receipt a nombre del banco','Miscellaneous Receipt con la Activity correspondiente','Credit Memo','Invoice de ajuste'],correct:1,exp:'Las comisiones bancarias no son pagos de clientes. Se registran como Miscellaneous Receipt con la Activity configurada para ese concepto.'},
+{q:'¿Qué datos son mínimo requeridos para crear un cliente nuevo en AR?',opts:['Nombre y correo','Nombre, RFC, dirección fiscal, términos de pago y cuenta contable','Solo nombre y teléfono','Solo RFC y límite de crédito'],correct:1,exp:'Se requiere: nombre, RFC/Tax ID, dirección fiscal, términos de pago y cuenta contable AR. Sin RFC no se pueden emitir CFDIs válidos.'},
+{q:'¿Qué status debe tener un recibo correctamente aplicado a facturas?',opts:['Unapplied','Applied','Unidentified','Draft'],correct:1,exp:'"Applied" = recibo correctamente asignado a facturas del cliente, saldo reducido. "Unapplied" = recibo existe pero no asignado aún.'},
+{q:'¿Para qué sirve la Activity al crear un Miscellaneous Receipt?',opts:['Para asignar el cobro a un cliente','Para definir la cuenta contable destino del ingreso misceláneo','Para bloquear el recibo','Para enviar correo automático'],correct:1,exp:'La Activity define el tratamiento contable: determina a qué cuenta del catálogo contable se registrará el monto del Miscellaneous Receipt.'}
+],
+2:[
+{q:'¿Cuál es la ruta para generar el Estado de Cuenta de un cliente?',opts:['Customers > Account Overview','Reports > Listing > Customer Statements','Transactions > Customer Balance','Collections > Statement Generator'],correct:1,exp:'Ruta: Reports > Listing > Customer Statements. Se parametriza por cliente, rango de fechas y tipo de balance.'},
+{q:'¿Qué significa un recibo en status "Unapplied"?',opts:['El recibo fue cancelado','El pago fue registrado pero no aplicado a ninguna factura del cliente','El recibo está duplicado','No tiene cliente asignado'],correct:1,exp:'"Unapplied" = dinero en Oracle pero no asignado a facturas. El saldo del cliente NO se reduce hasta aplicarlo.'},
+{q:'¿Cuándo se emite un Credit Memo en AR?',opts:['Cuando el cliente paga de más','Para reducir o cancelar parcialmente una factura por devolución, descuento o error','Para registrar un anticipo','Al cerrar el período'],correct:1,exp:'Credit Memo reduce el saldo de una factura. Se emite por devolución, descuentos posteriores o errores en la factura original.'},
+{q:'¿Cómo registras un depósito anticipado de un cliente sin factura aún?',opts:['Esperas a tener la factura','Standard Receipt sin aplicar a ninguna factura (Unapplied); al emitir la factura se aplica el recibo','Credit Memo por el anticipado','Directamente en GL'],correct:1,exp:'El dinero llegó → se registra de inmediato. Standard Receipt del cliente, sin aplicar → queda Unapplied. Al emitir la factura, se aplica ese recibo.'},
+{q:'En el Aging Report, ¿qué indica el bucket "61-90 días"?',opts:['Facturas que vencen en 61-90 días','Facturas vencidas hace entre 61 y 90 días','Facturas emitidas hace 61-90 días','Pagos del período de 61-90 días'],correct:1,exp:'Los buckets miden días de ATRASO desde el vencimiento. "61-90 días" = facturas que debieron pagarse hace entre 61 y 90 días y siguen pendientes.'},
+{q:'¿Qué acción tomas al identificar diferencia entre pago recibido y saldo de factura?',opts:['Ignorarla si es pequeña','Investigar el origen y resolverla con el instrumento correcto (Credit Memo o Adjustment)','Eliminar la factura','Cerrar la factura por el monto recibido'],correct:1,exp:'Siempre investiga las diferencias. Puede ser nota de crédito, deducción acordada o error. Se documenta y resuelve con el instrumento contable correcto, con autorización.'}
+],
+3:[
+{q:'¿Cuál es la diferencia entre Invoice y Debit Memo?',opts:['Son idénticos','Invoice es la factura estándar; Debit Memo es un cargo adicional posterior (intereses, penalizaciones)','Debit Memo cancela la Invoice','Invoice solo es para servicios'],correct:1,exp:'Invoice = factura estándar por ventas. Debit Memo = cargo adicional después de la factura original.'},
+{q:'¿Qué proceso genera facturas automáticamente desde órdenes de venta?',opts:['Manual Invoice Entry','AutoInvoice (Interfaces > AutoInvoice)','Batch Invoicing','Transaction Import'],correct:1,exp:'AutoInvoice toma líneas de órdenes de venta embarcadas del módulo OM y las convierte en facturas en AR. Ruta: Interfaces > AutoInvoice.'},
+{q:'¿Qué significa una factura en status "Incomplete" tras AutoInvoice?',opts:['Creada exitosamente','Tiene errores que impiden completarla y debe corregirse','Fue cancelada','Status normal antes de imprimir'],correct:1,exp:'"Incomplete" = problema que impide finalizar la factura: cliente sin RFC, cuenta inválida, tipo mal configurado. Debe corregirse.'},
+{q:'¿En qué consiste el Amarre de Facturación?',opts:['El proceso de cerrar el período','Reconciliación entre embarques registrados y facturas emitidas','La aplicación de recibos a facturas','El proceso de imprimir facturas'],correct:1,exp:'Amarre = verificar que todo embarque tiene su factura en AR y toda factura corresponde a un embarque real.'},
+{q:'¿Cuál es la ruta para configurar un nuevo Tipo de Transacción en AR?',opts:['Customers > Transaction History','Setup > Transactions > Transaction Types','Control > Accounting > Transaction Setup','Interfaces > Transaction Types'],correct:1,exp:'Ruta: Setup > Transactions > Transaction Types. Se configura clase, secuencia de documentos, cuentas contables y estado inicial.'},
+{q:'¿Qué documentos debe tener el archivo de cada embarque?',opts:['Solo el comprobante de Oracle','Remisión firmada, CFDI y guía de envío del transportista','Solo la guía de envío','Solo la factura de Oracle AR'],correct:1,exp:'Por embarque se necesita: remisión firmada (evidencia de entrega), CFDI timbrado (obligación fiscal) y guía del transportista.'}
+],
+4:[
+{q:'¿Cuál es el primer paso obligatorio antes de cerrar el período en AR?',opts:['Imprimir todos los reportes','Ejecutar Create Accounting / Transfer to GL para contabilizar todas las transacciones en GL','Notificar al equipo de ventas','Borrar transacciones en borrador'],correct:1,exp:'Create Accounting es obligatorio antes del cierre. Sin él, las transacciones de AR no llegan a GL y habrá diferencias en los estados financieros.'},
+{q:'¿Qué significa un período en status "Closed" en Oracle AR?',opts:['Se pueden seguir registrando transacciones','No se pueden crear ni modificar transacciones con fecha en ese período','Solo el admin puede registrar','El sistema está fuera de línea'],correct:1,exp:'"Closed" es definitivo: no se pueden crear ni modificar transacciones en ese período. Correcciones posteriores se hacen en el período actual.'},
+{q:'¿Cuáles son los buckets estándar del Aging Report?',opts:['Diario, semanal, mensual, anual','0-30, 31-60, 61-90, 91-120, +120 días de atraso','Enero a Diciembre','1-7, 8-15, 16-30, 31-60 días'],correct:1,exp:'Aging estándar: 0-30, 31-60, 61-90, 91-120 y +120 días de atraso desde la fecha de vencimiento.'},
+{q:'¿Qué incluye el checklist de cierre mensual de AR de American Industries?',opts:['Solo cerrar el período','Factura a Blu Capital, factura Corrigo a RE, cierre AR, verificar pagos de filiales','Solo Aging Report','Solo conciliación bancaria'],correct:1,exp:'El checklist incluye: envío factura Blu Capital, factura Corrigo a RE, cierre en Oracle AR y verificación de pagos de filiales.'},
+{q:'¿Cómo se calcula la efectividad de cobro?',opts:['(Facturas emitidas / Clientes activos) x 100','(Monto cobrado / Monto facturado en el mes) x 100','(Saldo final / Saldo inicial) x 100','(Días de cobro / 30) x 100'],correct:1,exp:'Efectividad = (Cobrado / Facturado) x 100. Si facturaste $1,000,000 y cobraste $850,000, efectividad = 85%.'},
+{q:'¿En qué orden correcto se ejecutan los pasos de cierre de AR?',opts:['Cerrar período → Create Accounting → Aging','Create Accounting → Cerrar período → Aging Report','Aging → Cerrar período → Create Accounting','Cerrar → Aging → notificar Contabilidad'],correct:1,exp:'Orden: (1) Create Accounting para enviar asientos a GL, (2) Cerrar período, (3) Aging Report como evidencia final.'}
+]
+};
+
+// ══════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════
+async function doLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const password=document.getElementById('login-password').value;
+  const errEl=document.getElementById('login-error');
+  errEl.style.display='none';
+  if(!email||!password){errEl.textContent='Ingresa tu correo y contraseña.';errEl.style.display='block';return;}
+  const{data,error}=await sb.auth.signInWithPassword({email,password});
+  if(error){errEl.textContent='Credenciales incorrectas. Verifica e intenta de nuevo.';errEl.style.display='block';return;}
+  await initApp(data.user);
+}
+async function doLogout(){
+  await sb.auth.signOut();currentUser=null;currentProfile=null;
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app-screen').style.display='none';
+}
+async function initApp(user){
+  currentUser=user;
+  const{data:profile,error}=await sb.from('profiles').select('*').eq('id',user.id).single();
+  currentProfile=profile;
+  // Si el perfil no cargó, usar metadatos del usuario de Supabase Auth
+  const role=currentProfile?.role||user.user_metadata?.role||'student';
+  const name=currentProfile?.full_name||user.user_metadata?.full_name||user.email;
+  await loadProgress();
+  document.getElementById('user-name-header').textContent=name;
+  document.getElementById('user-avatar').textContent=name.charAt(0).toUpperCase();
+  if(role==='admin')document.getElementById('admin-tab').classList.remove('hidden');
+  updateNavDots();
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app-screen').style.display='block';
+  showTab('dashboard');
+}
+async function loadProgress(){
+  const{data:prog}=await sb.from('weekly_progress').select('*').eq('user_id',currentUser.id);
+  const{data:qr}=await sb.from('quiz_results').select('*').eq('user_id',currentUser.id);
+  userProgress={};if(prog)prog.forEach(p=>{userProgress[p.week]=p;});
+  quizResults={};if(qr)qr.forEach(r=>{if(!quizResults[r.week]||r.taken_at>quizResults[r.week].taken_at)quizResults[r.week]=r;});
+}
+function updateNavDots(){
+  for(let w=1;w<=4;w++){const tab=document.querySelector(`[data-tab="week${w}"]`);if(tab)tab.classList.toggle('done',!!(userProgress[w]?.completed));}
+}
+
+// ══════════════════════════════════════════
+// NAVEGACIÓN
+// ══════════════════════════════════════════
+function showTab(tab){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  const at=document.querySelector(`[data-tab="${tab}"]`);if(at)at.classList.add('active');
+  const main=document.getElementById('main-content');
+  if(tab==='dashboard')renderDashboard(main);
+  else if(tab.startsWith('week'))renderWeek(main,parseInt(tab.replace('week','')));
+  else if(tab==='admin')renderAdmin(main);
+}
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+function renderDashboard(main){
+  const wc=Object.values(userProgress).filter(p=>p.completed).length;
+  const qp=Object.values(quizResults).filter(r=>r.passed).length;
+  const avg=Object.values(quizResults).length>0?Math.round(Object.values(quizResults).reduce((a,r)=>a+(r.score/r.total*100),0)/Object.values(quizResults).length):0;
+  const pct=Math.round((wc/4)*100);
+  const fullName=currentProfile?.full_name||currentUser?.user_metadata?.full_name||currentUser?.email||'';
+  const fname=fullName.split(' ')[0]||'Bienvenida';
+  main.innerHTML=`
+  <div class="welcome-banner"><h2>¡Bienvenida, ${fname}! 👋</h2>
+    <p>Módulo de Cuentas por Cobrar (AR) · Oracle EBS V12 · American Industries</p>
+    <div class="prog-wrap"><label>Progreso general: ${pct}% (${wc}/4 semanas)</label>
+    <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div></div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-value">${wc}/4</div><div class="stat-label">Semanas completadas</div></div>
+    <div class="stat-card"><div class="stat-value">${qp}/4</div><div class="stat-label">Quizzes aprobados</div></div>
+    <div class="stat-card"><div class="stat-value">${avg>0?avg+'%':'—'}</div><div class="stat-label">Promedio quizzes</div></div>
+    <div class="stat-card"><div class="stat-value">${wc===4?'🏆':'🎯'}</div><div class="stat-label">${wc===4?'¡Completado!':'En progreso'}</div></div>
+  </div>
+  <div class="weeks-grid">${[1,2,3,4].map(w=>{
+    const wd=WEEKS[w],done=userProgress[w]?.completed,locked=w>1&&!userProgress[w-1]?.completed,qr=quizResults[w];
+    return`<div class="week-card ${done?'completed':''} ${locked?'locked':''}" onclick="${locked?'':` showTab('week${w}')`}">
+      <div class="week-num">${wd.icon} Semana ${w}</div>
+      <div class="week-title">${wd.title}</div>
+      <div class="week-desc">${wd.subtitle}</div>
+      <div class="week-footer">
+        <span class="week-status ${done?'completed':locked?'locked':'pending'}">${done?'✅ Completada':locked?'🔒 Bloqueada':'📖 Disponible'}</span>
+        <span style="font-size:12px;color:var(--muted)">${qr?`Quiz: ${qr.score}/${qr.total}`:LESSONS[w].length+' lecciones'}</span>
+      </div></div>`;}).join('')}
+  </div>`;
+}
+
+// ══════════════════════════════════════════
+// SEMANA
+// ══════════════════════════════════════════
+function renderWeek(main,weekNum){
+  const w=WEEKS[weekNum],qr=quizResults[weekNum],lessons=LESSONS[weekNum];
+  main.innerHTML=`
+  <div class="content-header">
+    <div class="content-tag">${w.icon} Semana ${weekNum} de 4</div>
+    <h2>${w.title}</h2>
+    <p style="font-size:14px;color:var(--muted)">${w.subtitle}</p>
+    <div class="resultado-box"><span style="font-size:18px">🎯</span><p><strong>Resultado esperado:</strong> ${w.resultado}</p></div>
+  </div>
+  <button class="btn-lesson" onclick="startLesson(${weekNum})">▶ Iniciar Modo Lección — ${lessons.length} temas paso a paso</button>
+  <div class="topic-accordion">
+    ${lessons.map((l,i)=>`
+    <div class="topic-item">
+      <div class="topic-header" onclick="toggleTopic(this)">
+        <div class="topic-num-badge">${String(i+1).padStart(2,'0')}</div>
+        <div class="topic-header-text">
+          <div class="topic-header-title">${l.title}</div>
+          <div class="topic-header-sub">${l.sub}</div>
+        </div>
+        <span class="topic-chevron">▼</span>
+      </div>
+      <div class="topic-body">
+        <p class="topic-explanation">${l.explanation.replace(/\n/g,'<br>')}</p>
+        <div class="oracle-path">
+          <div class="path-label">🖥 Ruta en Oracle AR</div>
+          <div class="path-steps">${l.path.map((p,pi)=>`<span class="path-step">${p}</span>${pi<l.path.length-1?'<span class="path-arrow">›</span>':''}`).join('')}</div>
+        </div>
+        <div class="tips-grid">
+          ${l.tips.map(t=>`<div class="tip-box ${t.type}"><div class="tip-title">${t.title}</div>${t.text}</div>`).join('')}
+        </div>
+        <div class="mini-q">
+          <div class="mq-label">✏️ Pregunta rápida</div>
+          <div class="mq-text">${l.mq.q}</div>
+          <div class="mq-opts">${l.mq.opts.map((o,oi)=>`<button class="mq-opt" onclick="answerMini(this,${oi},${l.mq.correct},'${escapeSingle(l.mq.exp)}')">${'ABCD'[oi]}. ${o}</button>`).join('')}</div>
+          <div class="mq-feedback" id="mq-fb-${weekNum}-${i}"></div>
+        </div>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="section-card">
+    <h3>📝 Quiz de la Semana ${weekNum}</h3>
+    ${qr&&qr.passed
+      ?`<div class="quiz-done-notice">✅ Quiz aprobado · ${qr.score}/${qr.total} (${Math.round(qr.score/qr.total*100)}%) · ${new Date(qr.taken_at).toLocaleDateString('es-MX')}</div>`
+      :`<p style="font-size:14px;color:var(--muted);margin-bottom:16px">Revisa las lecciones y responde el quiz. Necesitas <strong>mínimo 70%</strong> para aprobar.</p>
+       <button class="btn-start-quiz" onclick="startQuiz(${weekNum})">Iniciar Quiz → ${QUIZZES[weekNum].length} preguntas</button>`}
+  </div>`;
+  markSeen(weekNum);
+}
+
+function toggleTopic(header){
+  const wasOpen=header.classList.contains('open');
+  document.querySelectorAll('.topic-header.open').forEach(h=>{if(h!==header)h.classList.remove('open');});
+  header.classList.toggle('open',!wasOpen);
+}
+function escapeSingle(s){return s.replace(/'/g,"\\'").replace(/\n/g,' ');}
+function answerMini(btn,chosen,correct,exp){
+  const parent=btn.closest('.mq-opts');
+  parent.querySelectorAll('.mq-opt').forEach(b=>b.onclick=null);
+  const opts=parent.querySelectorAll('.mq-opt');
+  opts[correct].classList.add('correct');
+  if(chosen!==correct)opts[chosen].classList.add('wrong');
+  const fb=btn.closest('.mini-q').querySelector('.mq-feedback');
+  fb.style.display='block';
+  fb.className=chosen===correct?'mq-feedback ok':'mq-feedback ko';
+  fb.innerHTML=(chosen===correct?'✅ <strong>¡Correcto!</strong> ':'❌ <strong>Incorrecto.</strong> ')+exp;
+}
+async function markSeen(weekNum){
+  await sb.from('weekly_progress').upsert({user_id:currentUser.id,week:weekNum,completed:false},{onConflict:'user_id,week',ignoreDuplicates:true});
+}
+
+// ══════════════════════════════════════════
+// MODO LECCIÓN
+// ══════════════════════════════════════════
+function startLesson(weekNum){
+  lessonState={week:weekNum,idx:0,answered:false};
+  document.getElementById('lesson-week-label').textContent=`${WEEKS[weekNum].icon} Semana ${weekNum}: ${WEEKS[weekNum].title}`;
+  document.getElementById('lesson-overlay').classList.add('show');
+  renderLessonSlide();
+}
+function closeLesson(){document.getElementById('lesson-overlay').classList.remove('show');}
+function renderLessonSlide(){
+  const{week,idx}=lessonState,lessons=LESSONS[week],l=lessons[idx],total=lessons.length;
+  const pct=Math.round(((idx+1)/total)*100);
+  document.getElementById('lesson-prog-fill').style.width=pct+'%';
+  document.getElementById('lesson-counter').textContent=`${idx+1} / ${total}`;
+  document.getElementById('btn-prev').disabled=idx===0;
+  document.getElementById('btn-next').textContent=idx===total-1?'Finalizar ✓':'Siguiente →';
+  lessonState.answered=false;
+  document.getElementById('lesson-content').innerHTML=`
+  <div class="lesson-week-tag">${WEEKS[week].icon} Semana ${week} de 4</div>
+  <div class="lesson-num">Lección ${idx+1} de ${total}</div>
+  <div class="lesson-title">${l.title}</div>
+  <div class="lesson-card"><h4>📖 Explicación</h4><p>${l.explanation.replace(/\n/g,'<br><br>')}</p></div>
+  <div class="lesson-path"><h4>🖥 Ruta en Oracle AR</h4>
+    <div class="lesson-path-steps">${l.path.map((p,pi)=>`<span class="lps">${p}</span>${pi<l.path.length-1?'<span class="lpa">›</span>':''}`).join('')}</div>
+  </div>
+  <div class="lesson-tips">${l.tips.map(t=>`<div class="lesson-tip ${t.type}"><h5>${t.title}</h5><p>${t.text}</p></div>`).join('')}</div>
+  <div class="lesson-mq"><h4>✏️ Verifica tu comprensión</h4>
+    <div class="mq-text">${l.mq.q}</div>
+    ${l.mq.opts.map((o,oi)=>`<button class="lmq-opt" id="lmq-${oi}" onclick="answerLesson(${oi},${l.mq.correct},'${escapeSingle(l.mq.exp)}')">${'ABCD'[oi]}. ${o}</button>`).join('')}
+    <div class="lmq-feedback" id="lmq-fb"></div>
+  </div>`;
+}
+function answerLesson(chosen,correct,exp){
+  document.querySelectorAll('.lmq-opt').forEach(b=>b.onclick=null);
+  document.getElementById('lmq-'+correct).classList.add('correct');
+  if(chosen!==correct)document.getElementById('lmq-'+chosen).classList.add('wrong');
+  const fb=document.getElementById('lmq-fb');fb.style.display='block';
+  fb.className=chosen===correct?'lmq-feedback ok':'lmq-feedback ko';
+  fb.innerHTML=(chosen===correct?'✅ <strong>¡Correcto!</strong> ':'❌ <strong>Incorrecto.</strong> ')+exp;
+  lessonState.answered=true;
+}
+function lessonNav(dir){
+  const{week,idx}=lessonState,total=LESSONS[week].length,next=idx+dir;
+  if(next<0)return;
+  if(next>=total){closeLesson();return;}
+  lessonState.idx=next;renderLessonSlide();
+  document.querySelector('.lesson-body').scrollTop=0;
+}
+
+// ══════════════════════════════════════════
+// QUIZ SEMANAL
+// ══════════════════════════════════════════
+let quizState=null;
+function startQuiz(weekNum){
+  quizState={week:weekNum,questions:QUIZZES[weekNum],current:0,answers:[],selected:null,confirmed:false};
+  renderQuizQ();
+}
+function renderQuizQ(){
+  const{current,questions,week}=quizState,q=questions[current],pct=Math.round((current/questions.length)*100);
+  document.getElementById('main-content').innerHTML=`
+  <div class="quiz-container">
+    <div class="quiz-header"><div><h2>Quiz — Semana ${week}</h2>
+      <p style="font-size:13px;color:var(--muted)">Pregunta ${current+1} de ${questions.length}</p>
+      <div class="qpb"><div class="qpbf" style="width:${pct}%"></div></div></div>
+    </div>
+    <div class="question-card">
+      <div class="question-num">Pregunta ${current+1}</div>
+      <div class="question-text">${q.q}</div>
+      <div class="options-list">${q.opts.map((o,i)=>`<button class="option-btn" id="opt-${i}" onclick="selectOpt(${i})"><span class="opt-letter">${'ABCD'[i]}</span>${o}</button>`).join('')}</div>
+      <div class="explanation-box" id="exp-box">💡 <strong>Explicación:</strong> ${q.exp}</div>
+    </div>
+    <div class="quiz-nav"><button class="btn-confirm" id="btn-confirm" onclick="confirmOpt()" disabled>${current<questions.length-1?'Confirmar →':'Ver Resultados →'}</button></div>
+  </div>`;
+}
+function selectOpt(idx){
+  if(quizState.confirmed)return;quizState.selected=idx;
+  document.querySelectorAll('.option-btn').forEach((b,i)=>b.classList.toggle('selected',i===idx));
+  document.getElementById('btn-confirm').disabled=false;
+}
+function confirmOpt(){
+  if(quizState.selected===null)return;quizState.confirmed=true;
+  const q=quizState.questions[quizState.current];quizState.answers.push(quizState.selected);
+  document.querySelectorAll('.option-btn').forEach((b,i)=>{b.onclick=null;if(i===q.correct)b.classList.add('correct');else if(i===quizState.selected)b.classList.add('wrong');});
+  document.getElementById('exp-box').style.display='block';
+  document.getElementById('btn-confirm').onclick=nextQ;
+}
+function nextQ(){
+  quizState.current++;quizState.selected=null;quizState.confirmed=false;
+  if(quizState.current>=quizState.questions.length)showQuizResult();else renderQuizQ();
+}
+async function showQuizResult(){
+  const{week,questions,answers}=quizState;let score=0;
+  const breakdown=questions.map((q,i)=>{const c=answers[i]===q.correct;if(c)score++;return{q:q.q,c};});
+  const total=questions.length,pct=Math.round((score/total)*100),passed=pct>=70;
+  await sb.from('quiz_results').insert({user_id:currentUser.id,week,score,total,passed,answers:{answers,breakdown}});
+  if(passed)await sb.from('weekly_progress').upsert({user_id:currentUser.id,week,completed:true,completed_at:new Date().toISOString()},{onConflict:'user_id,week'});
+  await loadProgress();updateNavDots();
+  document.getElementById('main-content').innerHTML=`
+  <div class="quiz-container"><div class="quiz-result-card">
+    <div class="result-emoji">${passed?'🎉':'💪'}</div>
+    <div class="result-title">${passed?'¡Felicidades, aprobaste!':'Sigue intentándolo'}</div>
+    <div class="result-score ${passed?'pass':'fail'}">${pct}%</div>
+    <div class="result-msg">${passed?`Obtuviste ${score}/${total}. ¡Excelente dominio de la Semana ${week}!`:`Obtuviste ${score}/${total}. Necesitas 70% mínimo. Revisa las lecciones e intenta de nuevo.`}</div>
+    <div class="breakdown"><h4>Detalle</h4>${breakdown.map((b,i)=>`<div class="bitem"><span>P${i+1}: ${b.q.substring(0,60)}...</span><span class="${b.c?'bc':'bw'}">${b.c?'✅':'❌'}</span></div>`).join('')}</div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      ${!passed?`<button class="btn-secondary" onclick="startQuiz(${week})">🔄 Reintentar</button>`:''}
+      <button class="btn-confirm" onclick="showTab('week${week}')">← Volver</button>
+      ${passed&&week<4?`<button class="btn-confirm" style="background:linear-gradient(135deg,#1e8449,#27ae60)" onclick="showTab('week${week+1}')">Semana ${week+1} →</button>`:''}
+      ${passed&&week===4?`<button class="btn-confirm" style="background:linear-gradient(135deg,#f59e0b,#d97706)" onclick="showTab('dashboard')">🏆 Ver mi Progreso</button>`:''}
+    </div>
+  </div></div>`;
+}
+
+// ══════════════════════════════════════════
+// ADMIN
+// ══════════════════════════════════════════
+async function renderAdmin(main){
+  main.innerHTML='<div class="loading"><div class="spinner"></div><br>Cargando...</div>';
+  const{data:users}=await sb.from('user_progress_summary').select('*').eq('role','student');
+  const{data:allResults}=await sb.from('quiz_results').select('*, profiles(full_name)');
+  const totalUsers=users?.length||0,completedAll=users?.filter(u=>u.weeks_completed>=4).length||0;
+  const avgScore=allResults?.length>0?Math.round(allResults.reduce((a,r)=>a+(r.score/r.total*100),0)/allResults.length):0;
+  main.innerHTML=`
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+    <h2 style="font-size:20px;font-weight:800;color:var(--navy)">⚙️ Panel de Administrador</h2>
+    <button class="btn-add" onclick="exportCSV()" style="background:linear-gradient(135deg,#1e8449,#27ae60)">⬇ Exportar CSV</button>
+  </div>
+  <div class="admin-grid">
+    <div class="admin-stat"><div class="val">${totalUsers}</div><div class="lbl">Alumnos</div></div>
+    <div class="admin-stat"><div class="val">${completedAll}</div><div class="lbl">Programa completado</div></div>
+    <div class="admin-stat"><div class="val">${avgScore>0?avgScore+'%':'—'}</div><div class="lbl">Promedio general</div></div>
+  </div>
+  <div class="add-user-form"><h3>➕ Agregar Usuario</h3>
+    <div id="au-err" class="error-msg"></div><div id="au-ok" class="success-msg"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Nombre</label><input type="text" id="new-name" placeholder="María García"/></div>
+      <div class="form-group"><label>Correo</label><input type="email" id="new-email" placeholder="m@empresa.com"/></div>
+      <div class="form-group"><label>Contraseña</label><input type="text" id="new-pass" placeholder="Mín. 8 caracteres"/></div>
+    </div>
+    <div class="form-row" style="grid-template-columns:1fr auto;align-items:end">
+      <div class="form-group"><label>Rol</label><select id="new-role"><option value="student">Alumna/Alumno</option><option value="admin">Administrador</option></select></div>
+      <button class="btn-add" onclick="addUser()">Crear Usuario</button>
+    </div>
+  </div>
+  <div class="table-card"><h3>👥 Progreso de Alumnos</h3><table>
+    <thead><tr><th>Alumno</th><th>Semanas</th><th>Quizzes</th><th>Promedio</th><th>Última actividad</th></tr></thead>
+    <tbody>${users&&users.length>0?users.map(u=>`<tr><td><strong>${u.full_name}</strong></td>
+      <td><div class="wdots">${[1,2,3,4].map(w=>`<div class="wdot ${(u.weeks_completed||0)>=w?'done':'pend'}">${w}</div>`).join('')}</div></td>
+      <td>${u.quizzes_taken||0}/4</td><td>${u.avg_score_pct?u.avg_score_pct+'%':'—'}</td>
+      <td>${u.last_activity?new Date(u.last_activity).toLocaleDateString('es-MX'):'Sin actividad'}</td></tr>`).join('')
+      :'<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">Sin alumnos registrados.</td></tr>'}</tbody>
+  </table></div>
+  <div class="table-card"><h3>📊 Resultados de Quizzes</h3><table>
+    <thead><tr><th>Alumno</th><th>Semana</th><th>Puntaje</th><th>Resultado</th><th>Fecha</th></tr></thead>
+    <tbody>${allResults&&allResults.length>0?allResults.sort((a,b)=>new Date(b.taken_at)-new Date(a.taken_at)).slice(0,30).map(r=>`<tr>
+      <td>${r.profiles?.full_name||'—'}</td><td>Semana ${r.week}</td>
+      <td>${r.score}/${r.total} (${Math.round(r.score/r.total*100)}%)</td>
+      <td><span class="badge ${r.passed?'pass':'fail'}">${r.passed?'✅ Aprobado':'❌ No aprobado'}</span></td>
+      <td>${new Date(r.taken_at).toLocaleDateString('es-MX')}</td></tr>`).join('')
+      :'<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">Sin resultados.</td></tr>'}</tbody>
+  </table></div>`;
+}
+async function addUser(){
+  const name=document.getElementById('new-name').value.trim(),email=document.getElementById('new-email').value.trim();
+  const password=document.getElementById('new-pass').value,role=document.getElementById('new-role').value;
+  const err=document.getElementById('au-err'),ok=document.getElementById('au-ok');
+  err.style.display='none';ok.style.display='none';
+  if(!name||!email||!password){err.textContent='Completa todos los campos.';err.style.display='block';return;}
+  if(password.length<8){err.textContent='Contraseña mínimo 8 caracteres.';err.style.display='block';return;}
+  const{error}=await sb.auth.signUp({email,password,options:{data:{full_name:name,role}}});
+  if(error){err.textContent='Error: '+error.message;err.style.display='block';return;}
+  ok.textContent=`✅ Usuario "${name}" creado. Credenciales: ${email} / ${password}`;ok.style.display='block';
+  document.getElementById('new-name').value='';document.getElementById('new-email').value='';document.getElementById('new-pass').value='';
+  setTimeout(()=>renderAdmin(document.getElementById('main-content')),2000);
+}
+
+// ══════════════════════════════════════════
+// EXPORTAR CSV
+// ══════════════════════════════════════════
+async function exportCSV(){
+  // Obtener todos los datos
+  const{data:users}=await sb.from('profiles').select('*').eq('role','student');
+  const{data:progress}=await sb.from('weekly_progress').select('*');
+  const{data:results}=await sb.from('quiz_results').select('*');
+
+  if(!users||users.length===0){alert('No hay alumnos registrados aún.');return;}
+
+  // Construir mapa de datos por usuario
+  const progMap={};
+  if(progress)progress.forEach(p=>{
+    if(!progMap[p.user_id])progMap[p.user_id]={};
+    progMap[p.user_id][p.week]=p;
+  });
+
+  // Mejor resultado de quiz por usuario/semana
+  const quizMap={};
+  if(results)results.forEach(r=>{
+    const key=r.user_id+'_'+r.week;
+    if(!quizMap[key]||r.score>quizMap[key].score)quizMap[key]=r;
+  });
+
+  // Encabezados
+  const headers=[
+    'Alumno','Correo',
+    'S1 Completada','S1 Quiz Puntaje','S1 Quiz %','S1 Aprobado',
+    'S2 Completada','S2 Quiz Puntaje','S2 Quiz %','S2 Aprobado',
+    'S3 Completada','S3 Quiz Puntaje','S3 Quiz %','S3 Aprobado',
+    'S4 Completada','S4 Quiz Puntaje','S4 Quiz %','S4 Aprobado',
+    'Semanas Completadas','Promedio General %','Programa Completado','Fecha Registro'
+  ];
+
+  const rows=users.map(u=>{
+    const up=progMap[u.id]||{};
+    let totalScore=0,quizCount=0,weeksCompleted=0;
+    const weekCols=[];
+    for(let w=1;w<=4;w++){
+      const wp=up[w],qr=quizMap[u.id+'_'+w];
+      const done=wp?.completed?'Sí':'No';
+      const score=qr?`${qr.score}/${qr.total}`:'—';
+      const pct=qr?Math.round(qr.score/qr.total*100)+'%':'—';
+      const pass=qr?(qr.passed?'Aprobado':'No aprobado'):'—';
+      weekCols.push(done,score,pct,pass);
+      if(wp?.completed)weeksCompleted++;
+      if(qr){totalScore+=qr.score/qr.total*100;quizCount++;}
+    }
+    const avgPct=quizCount>0?Math.round(totalScore/quizCount)+'%':'—';
+    const complete=weeksCompleted===4?'Sí':'No';
+    const reg=new Date(u.created_at).toLocaleDateString('es-MX');
+    return[u.full_name,u.id,...weekCols,weeksCompleted,avgPct,complete,reg];
+  });
+
+  // Construir CSV
+  const escape=v=>typeof v==='string'&&(v.includes(','))||v.includes('"')?`"${v.replace(/"/g,'""')}"`:v;
+  const csv=[headers,...rows].map(r=>r.map(escape).join(',')).join('\n');
+
+  // Descargar
+  const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  const fecha=new Date().toLocaleDateString('es-MX').replace(/\//g,'-');
+  a.download=`Capacitacion_OracleAR_Resultados_${fecha}.csv`;
+  a.click();URL.revokeObjectURL(url);
+}
+
+// ══════════════════════════════════════════
+// INICIO
+// ══════════════════════════════════════════
+(async()=>{
+  const{data:{session}}=await sb.auth.getSession();
+  if(session?.user)await initApp(session.user);
+})();
+['login-email','login-password'].forEach(id=>{
+  document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+});
+</script>
+</body>
+</html>
